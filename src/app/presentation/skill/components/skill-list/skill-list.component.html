@@ -1,0 +1,146 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-8 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-900 mb-2">Developer Skills Manager</h1>
+      <p class="text-gray-600">Gestiona tus habilidades de desarrollo profesional</p>
+    </div>
+    <div class="mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div class="w-full sm:w-96">
+        <input
+          type="text"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          placeholder="Buscar skills..."
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+        />
+      </div>
+      <button
+        (click)="openCreateForm()"
+        class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg"
+      >
+        Agregar Nueva Skill
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <p class="mt-4 text-gray-600">Cargando skills...</p>
+      </div>
+    }
+
+    @if (!isLoading() && filteredSkills.length > 0) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (skill of filteredSkills; track skill.id) {
+          <div
+            class="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1 overflow-hidden border border-gray-100"
+          >
+            <div class="bg-gradient-to-r from-blue-500 to-purple-500 p-4">
+              <h3 class="text-xl font-bold text-white truncate">{{ skill.name }}</h3>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="flex flex-wrap gap-2">
+                <span [className]="getCategoryBadgeClass(skill.category)">
+                  {{ skill.category | titlecase }}
+                </span>
+                <span [className]="getLevelBadgeClass(skill.level)">
+                  {{ skill.level | titlecase }}
+                </span>
+              </div>
+
+              <div class="flex items-center text-gray-700">
+                <svg
+                  class="w-5 h-5 mr-2 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span class="font-semibold">{{ skill.yearsOfExperience }}</span>
+                <span class="ml-1">
+                  {{ skill.yearsOfExperience === 1 ? 'año' : 'años' }} de experiencia
+                </span>
+              </div>
+
+              @if (skill.description) {
+                <p class="text-gray-600 text-sm line-clamp-3">{{ skill.description }}</p>
+              }
+            </div>
+
+            <div class="px-6 pb-6 flex gap-2">
+              <button
+                (click)="openEditForm(skill)"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              >
+                Editar
+              </button>
+              <button
+                (click)="deleteSkill(skill.id!)"
+                class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!isLoading() && filteredSkills.length === 0 && searchQuery()) {
+      <div class="text-center py-12 bg-white rounded-xl shadow-lg">
+        <svg
+          class="mx-auto h-16 w-16 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900">No se encontraron resultados</h3>
+        <p class="mt-2 text-gray-600">No hay skills que coincidan con "{{ searchQuery() }}"</p>
+      </div>
+    }
+
+    @if (!isLoading() && skills().length === 0) {
+      <div class="text-center py-12 bg-white rounded-xl shadow-lg">
+        <svg
+          class="mx-auto h-16 w-16 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        <h3 class="mt-4 text-lg font-medium text-gray-900">No hay skills registradas</h3>
+        <p class="mt-2 text-gray-600">Comienza agregando tu primera skill</p>
+        <button
+          (click)="openCreateForm()"
+          class="mt-4 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all"
+        >
+          Agregar Skill
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (showForm()) {
+    <app-skill-form [skill]="selectedSkill()" (close)="closeForm()" />
+  }
+</div>
