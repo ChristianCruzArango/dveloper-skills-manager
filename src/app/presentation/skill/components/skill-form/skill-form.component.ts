@@ -96,7 +96,7 @@ export class SkillFormComponent implements OnInit {
   }
 
   cancel(): void {
-    if (this.hasChanges() && !this.isEditMode) {
+    if (this.hasChanges() && !this.isEditMode && this.skillForm.dirty) {
       if (!confirm('¿Estás seguro de cancelar? Los cambios se perderán.')) {
         return;
       }

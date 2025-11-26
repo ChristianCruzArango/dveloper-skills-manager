@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  baseUrl: 'http://localhost:3000/api',
+  production: true,
+  baseUrl: 'https://beneficial-happiness-production.up.railway.app/api',
 };
